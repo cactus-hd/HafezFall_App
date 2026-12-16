@@ -1,5 +1,6 @@
 package com.amir.fallapp.navigation
 
+import android.media.MediaPlayer
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,9 +48,12 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+
+
     var fallData by remember { mutableStateOf<FallList?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isplaying by remember { mutableStateOf(false) }
 
     fun fetchFallData() {
         scope.launch {
@@ -68,6 +73,8 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             }
         }
     }
+
+
 
     Column(
         modifier = modifier.fillMaxSize()
@@ -147,16 +154,37 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
+
+                                val mediaPlayer = remember(data.audio) {
+                                    MediaPlayer().apply {
+                                        setDataSource(data.audio)
+                                        prepare() // آماده‌سازی موزیک برای پخش
+                                    }
+                                }
+
+                                DisposableEffect(data.audio) {
+                                    onDispose {
+                                        mediaPlayer.release()
+                                    }
+                                }
+
+
                                 FloatingActionButton(
                                     onClick = {
-                                        Toast.makeText(context, "coming soon...", Toast.LENGTH_SHORT).show()
+                                        if (isplaying) mediaPlayer.pause() else mediaPlayer.start()
+                                        isplaying =! isplaying
                                     },
                                     shape = RoundedCornerShape(15.dp),
                                     containerColor = Color(0xFF00838F),
                                     contentColor = Color.White
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.play),
+                                        painter = painterResource(
+                                            if (isplaying){
+                                                R.drawable.stop
+                                            }else
+                                            R.drawable.play
+                                        ),
                                         contentDescription = null
                                     )
                                 }
