@@ -1,6 +1,5 @@
 package com.amir.fallapp.navigation
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,11 +13,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,11 +40,9 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
     val scope = rememberCoroutineScope()
 
-
     var fallData by remember { mutableStateOf<FallList?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-
 
     fun fetchFallData() {
         scope.launch {
@@ -66,80 +63,90 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         }
     }
 
-
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(8.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        modifier = modifier.fillMaxSize()
     ) {
-
-
-
-        when {
-            isLoading -> {
-                CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("در حال دریافت اطلاعات ..."
-                ,  fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                )
-            }
-            errorMessage != null -> {
-                Text(
-                    text = errorMessage ?: "",
-                    color = MaterialTheme.colorScheme.error,
-                    fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                )
-            }
-            fallData != null -> {
-                val data = fallData!!.data
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                ){
-                   Column(
-                       modifier = Modifier.padding(16.dp),
-                       verticalArrangement = Arrangement.Center,
-                       horizontalAlignment = Alignment.CenterHorizontally
-                   ) {
-                       Text(
-                           text = "عنوان: ${data.title}",
-
-                           fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                       )
-                       Spacer(modifier = Modifier.height(12.dp))
-                       Text(
-                           text = "فال:\n${data.faalText}",
-                           fontSize = 13.sp,
-                           fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                       )
-                       Spacer(modifier = Modifier.height(12.dp))
-                       Text(
-                           text = "تعبیر:\n${data.taabir}",
-                           fontSize = 11.sp,
-                           fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                       )
-                   }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(10.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            when {
+                isLoading -> {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "در حال دریافت اطلاعات ...",
+                        fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                    )
+                }
+                errorMessage != null -> {
+                    Text(
+                        text = errorMessage ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                    )
+                }
+                fallData != null -> {
+                    val data = fallData!!.data
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "عنوان: ${data.title}",
+                                color = Color(0xFF00838F),
+                                fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = "فال:\n${data.faalText}",
+                                fontSize = 13.sp,
+                                fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                            )
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = Color(0xFF00838F)
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.Center,
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        text = "تعبیر:\n${data.taabir}",
+                                        fontSize = 11.sp,
+                                        fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                                        color = Color.White
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
-
         }
-
-    }
-    Column(
-        modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Bottom,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
 
         Button(
             onClick = { fetchFallData() },
             enabled = !isLoading,
-            modifier = Modifier.padding(all = 26.dp)
-                .fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(26.dp),
             shape = RoundedCornerShape(15.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF00838F)
@@ -148,10 +155,9 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             Text(
                 "دیدن فال",
                 fontFamily = FontFamily(Font(R.font.estedad_medium)),
-               modifier= modifier.padding(8.dp)
-                )
+                modifier = Modifier.padding(8.dp)
+            )
         }
-
-
     }
 }
+
