@@ -1,9 +1,9 @@
 package com.amir.fallapp.navigation
 
 import android.media.MediaPlayer
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.amir.fallapp.R
 import com.amir.fallapp.model.FallList
+import com.amir.fallapp.ui.ShareBottomSheet
 import com.amir.fallapp.utils.RetrofitInstance
 import kotlinx.coroutines.launch
 
@@ -49,12 +50,11 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-
-
     var fallData by remember { mutableStateOf<FallList?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isplaying by remember { mutableStateOf(false) }
+    var showShareSheet by remember { mutableStateOf(false) }
 
     fun fetchFallData() {
         scope.launch {
@@ -74,8 +74,6 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             }
         }
     }
-
-
 
     Column(
         modifier = modifier.fillMaxSize()
@@ -169,31 +167,50 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                     }
                                 }
                                 Text(
-                                    "گوش دادن به صورت صوتی",fontSize = 15.sp,
+                                    "گوش دادن به صورت صوتی", fontSize = 15.sp,
                                     fontFamily = FontFamily(Font(R.font.estedad_medium)),
 
                                 )
-                                Spacer(modifier.height(3.dp))
+                                Spacer(modifier.height(6.dp))
 
-
-                                FloatingActionButton(
-                                    onClick = {
-                                        if (isplaying) mediaPlayer.pause() else mediaPlayer.start()
-                                        isplaying =! isplaying
-                                    },
-                                    shape = RoundedCornerShape(15.dp),
-                                    containerColor = Color(0xFF00838F),
-                                    contentColor = Color.White
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(
-                                        painter = painterResource(
-                                            if (isplaying){
-                                                R.drawable.stop
-                                            }else
-                                            R.drawable.play
-                                        ),
-                                        contentDescription = null
-                                    )
+                                    FloatingActionButton(
+                                        onClick = {
+                                            if (isplaying) mediaPlayer.pause() else mediaPlayer.start()
+                                            isplaying = !isplaying
+                                        },
+                                        shape = RoundedCornerShape(15.dp),
+                                        containerColor = Color(0xFF00838F),
+                                        contentColor = Color.White
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(
+                                                if (isplaying) {
+                                                    R.drawable.stop
+                                                } else {
+                                                    R.drawable.play
+                                                }
+                                            ),
+                                            contentDescription = null
+                                        )
+                                    }
+
+                                    FloatingActionButton(
+                                        onClick = {
+                                            showShareSheet = true
+                                        },
+                                        shape = RoundedCornerShape(15.dp),
+                                        containerColor = Color(0xFF00838F),
+                                        contentColor = Color.White
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.share),
+                                            contentDescription = "اشتراک گذاری"
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -201,12 +218,22 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 }
                 else -> {
                     Text(
-                        text = "فالی فعلا نیست، روی دکمه زیر کلیک کنید!",
+                        text = "فال حافظ آنلاین امروز همراه با تفسیر دقیق",
+                        fontSize = 18.sp,
                         fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                        fontSize = 15.sp,
+                        color = Color(0xFF00838F),
+                        textAlign = TextAlign.Center,
+                        lineHeight = 28.sp,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "برای نیت و گرفتن فال روی دکمه زیر کلیک کنید",
+                        fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                        fontSize = 14.sp,
                         color = Color.Gray,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(16.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
             }
@@ -230,5 +257,11 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             )
         }
     }
-}
 
+    if (showShareSheet && fallData != null) {
+        ShareBottomSheet(
+            data = fallData!!.data,
+            onDismiss = { showShareSheet = false }
+        )
+    }
+}
