@@ -14,8 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -49,180 +47,213 @@ fun HomeScreen(
     onGetFall: () -> Unit,
     onShare: (Data) -> Unit
 ) {
-    var isplaying by remember(fallData?.audio) { mutableStateOf(false) }
-    val AppFont = FontFamily(Font(R.font.estedad_medium))
-    val Teal = Color(0xFF00838F)
+    var isPlaying by remember(fallData?.audio) { mutableStateOf(false) }
+    val appFont = FontFamily(Font(R.font.estedad_medium))
+    val teal = Color(0xFF00838F)
 
     Column(
         modifier = modifier.fillMaxSize()
     ) {
+        // The content takes only the remaining height; the action button stays visible below it.
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             when {
                 isLoading -> {
-                    CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "در حال دریافت اطلاعات ...",
-                        fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        CircularProgressIndicator(color = teal)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "در حال دریافت اطلاعات ...",
+                            fontFamily = appFont
+                        )
+                    }
                 }
+
                 errorMessage != null -> {
                     Text(
                         text = errorMessage,
                         color = MaterialTheme.colorScheme.error,
-                        fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                        fontFamily = appFont
                     )
                 }
+
                 fallData != null -> {
                     val data = fallData
-                    Card(
+
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
+                            .fillMaxSize()
+                            .padding(top = 8.dp)
+                            .verticalScroll(rememberScrollState())
                     ) {
-                        Column(
+                        Text(
+                            text = "غزل شماره ${data.number}",
+                            fontFamily = appFont,
+                            fontSize = 13.sp,
+                            color = teal
+                        )
+
+                        Text(
+                            text = data.title.ifBlank { "فال حافظ" },
                             modifier = Modifier
-                                .fillMaxSize()
-                                .padding(top = 8.dp)
-                                .verticalScroll(rememberScrollState())
+                                .fillMaxWidth()
+                                .padding(top = 8.dp, bottom = 15.dp),
+                            fontFamily = appFont,
+                            fontSize = 20.sp,
+                            color = teal
+                        )
+
+                        Text(
+                            text = data.faalText,
+                            modifier = Modifier.fillMaxWidth(),
+                            fontFamily = appFont,
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            lineHeight = 29.sp
+                        )
+
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 18.dp))
+
+                        Text(
+                            text = "تعبیر",
+                            fontFamily = appFont,
+                            fontSize = 17.sp,
+                            color = teal
+                        )
+
+                        Text(
+                            text = data.taabir,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
+                            fontFamily = appFont,
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            lineHeight = 25.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(
-                                "غزل شماره ${data.number}",
-                                fontFamily = AppFont,
-                                fontSize = 13.sp,
-                                color = Teal
-                            )
-                            Text(
-                                data.title.ifBlank { "فال حافظ" },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 8.dp, bottom = 15.dp),
-                                fontFamily = AppFont,
-                                fontSize = 20.sp,
-                                color = Teal
-                            )
-                            Text(
-                                data.faalText,
-                                modifier = Modifier.fillMaxWidth(),
-                                fontFamily = AppFont,
-                                fontSize = 14.sp,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                lineHeight = 29.sp
-                            )
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 18.dp))
-                            Text("تعبیر", fontFamily = AppFont, fontSize = 17.sp, color = Teal)
-                            Text(
-                                data.taabir,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 8.dp),
-                                fontFamily = AppFont,
-                                fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                lineHeight = 25.sp
-                            )
-                            Spacer(Modifier.height(20.dp))
+                            val mediaPlayer = remember(data.audio) {
+                                MediaPlayer().apply {
+                                    setDataSource(data.audio)
+                                    prepare()
+                                }
+                            }
 
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                            DisposableEffect(data.audio) {
+                                onDispose {
+                                    mediaPlayer.release()
+                                }
+                            }
+
+                            Text(
+                                text = "گوش دادن به صورت صوتی",
+                                fontSize = 15.sp,
+                                fontFamily = appFont
+                            )
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val mediaPlayer = remember(data.audio) {
-                                    MediaPlayer().apply {
-                                        setDataSource(data.audio)
-                                        prepare()
-                                    }
-                                }
-
-                                DisposableEffect(data.audio) {
-                                    onDispose {
-                                        mediaPlayer.release()
-                                    }
-                                }
-                                Text(
-                                    "گوش دادن به صورت صوتی", fontSize = 15.sp,
-                                    fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                                )
-                                Spacer(modifier.height(6.dp))
-
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                FloatingActionButton(
+                                    onClick = {
+                                        if (isPlaying) {
+                                            mediaPlayer.pause()
+                                        } else {
+                                            mediaPlayer.start()
+                                        }
+                                        isPlaying = !isPlaying
+                                    },
+                                    shape = RoundedCornerShape(15.dp),
+                                    containerColor = teal,
+                                    contentColor = Color.White
                                 ) {
-                                    FloatingActionButton(
-                                        onClick = {
-                                            if (isplaying) mediaPlayer.pause() else mediaPlayer.start()
-                                            isplaying = !isplaying
-                                        },
-                                        shape = RoundedCornerShape(15.dp),
-                                        containerColor = Color(0xFF00838F),
-                                        contentColor = Color.White
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(
-                                                if (isplaying) R.drawable.stop else R.drawable.play
-                                            ),
-                                            contentDescription = null
-                                        )
-                                    }
+                                    Icon(
+                                        painter = painterResource(
+                                            if (isPlaying) R.drawable.stop else R.drawable.play
+                                        ),
+                                        contentDescription = if (isPlaying) "توقف پخش" else "پخش صوت"
+                                    )
+                                }
 
-                                    FloatingActionButton(
-                                        onClick = { onShare(data) },
-                                        shape = RoundedCornerShape(15.dp),
-                                        containerColor = Color(0xFF00838F),
-                                        contentColor = Color.White
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.share),
-                                            contentDescription = "اشتراک گذاری"
-                                        )
-                                    }
+                                FloatingActionButton(
+                                    onClick = { onShare(data) },
+                                    shape = RoundedCornerShape(15.dp),
+                                    containerColor = teal,
+                                    contentColor = Color.White
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.share),
+                                        contentDescription = "اشتراک گذاری"
+                                    )
                                 }
                             }
                         }
                     }
                 }
+
                 else -> {
-                    Text(
-                        text = "فال حافظ آنلاین امروز همراه با تفسیر دقیق",
-                        fontSize = 18.sp,
-                        fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                        color = Color(0xFF00838F),
-                        textAlign = TextAlign.Center,
-                        lineHeight = 28.sp,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "برای نیت و گرفتن فال روی دکمه زیر کلیک کنید",
-                        fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                        fontSize = 14.sp,
-                        color = Color.Gray,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "فال حافظ آنلاین امروز همراه با تفسیر دقیق",
+                            fontSize = 18.sp,
+                            fontFamily = appFont,
+                            color = teal,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 28.sp,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            text = "برای نیت و گرفتن فال روی دکمه زیر کلیک کنید",
+                            fontFamily = appFont,
+                            fontSize = 14.sp,
+                            color = Color.Gray,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                    }
                 }
             }
         }
+
 
         Button(
             onClick = onGetFall,
             enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(26.dp),
+                .padding(horizontal = 26.dp, vertical = 12.dp),
             shape = RoundedCornerShape(15.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF00838F)
+                containerColor = teal
             )
         ) {
             Text(
-                "دیدن فال",
-                fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                text = "دیدن فال",
+                fontFamily = appFont,
                 modifier = Modifier.padding(8.dp)
             )
         }
