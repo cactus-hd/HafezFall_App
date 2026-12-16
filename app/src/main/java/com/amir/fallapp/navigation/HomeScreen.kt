@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.amir.fallapp.R
@@ -167,6 +168,12 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                         mediaPlayer.release()
                                     }
                                 }
+                                Text(
+                                    "گوش دادن به صورت صوتی",fontSize = 15.sp,
+                                    fontFamily = FontFamily(Font(R.font.estedad_medium)),
+
+                                )
+                                Spacer(modifier.height(3.dp))
 
 
                                 FloatingActionButton(
@@ -191,6 +198,16 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                             }
                         }
                     }
+                }
+                else -> {
+                    Text(
+                        text = "فالی فعلا نیست، روی دکمه زیر کلیک کنید!",
+                        fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                        fontSize = 15.sp,
+                        color = Color.Gray,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(16.dp)
+                    )
                 }
             }
         }
