@@ -1,5 +1,6 @@
 package com.amir.fallapp.navigation
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -38,6 +43,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
 
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     var fallData by remember { mutableStateOf<FallList?>(null) }
@@ -70,7 +76,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(10.dp)
+                .padding(horizontal = 8.dp, vertical = 18.dp)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -132,6 +138,26 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                         fontSize = 11.sp,
                                         fontFamily = FontFamily(Font(R.font.estedad_medium)),
                                         color = Color.White
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                FloatingActionButton(
+                                    onClick = {
+                                        Toast.makeText(context, "coming soon...", Toast.LENGTH_SHORT).show()
+                                    },
+                                    shape = RoundedCornerShape(15.dp),
+                                    containerColor = Color(0xFF00838F),
+                                    contentColor = Color.White
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.play),
+                                        contentDescription = null
                                     )
                                 }
                             }
