@@ -26,12 +26,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -39,41 +37,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.amir.fallapp.R
-import com.amir.fallapp.model.FallList
-import com.amir.fallapp.ui.ShareBottomSheet
-import com.amir.fallapp.utils.RetrofitInstance
-import kotlinx.coroutines.launch
+import com.amir.fallapp.model.Data
 
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
-
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-
-    var fallData by remember { mutableStateOf<FallList?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var isplaying by remember { mutableStateOf(false) }
-    var showShareSheet by remember { mutableStateOf(false) }
-
-    fun fetchFallData() {
-        scope.launch {
-            isLoading = true
-            errorMessage = null
-            try {
-                val response = RetrofitInstance.api.getFall()
-                if (response.isSuccessful && response.body() != null) {
-                    fallData = response.body()
-                } else {
-                    errorMessage = "خطا در پاسخ سرور: ${response.code()}"
-                }
-            } catch (e: Exception) {
-                errorMessage = "خطا در شبکه: ${e.localizedMessage}"
-            } finally {
-                isLoading = false
-            }
-        }
-    }
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    fallData: Data?,
+    isLoading: Boolean,
+    errorMessage: String?,
+    onGetFall: () -> Unit,
+    onShare: (Data) -> Unit
+) {
+    var isplaying by remember(fallData?.audio) { mutableStateOf(false) }
 
     Column(
         modifier = modifier.fillMaxSize()
@@ -98,13 +73,13 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 }
                 errorMessage != null -> {
                     Text(
-                        text = errorMessage ?: "",
+                        text = errorMessage,
                         color = MaterialTheme.colorScheme.error,
                         fontFamily = FontFamily(Font(R.font.estedad_medium)),
                     )
                 }
                 fallData != null -> {
-                    val data = fallData!!.data
+                    val data = fallData
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -153,7 +128,6 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-
                                 val mediaPlayer = remember(data.audio) {
                                     MediaPlayer().apply {
                                         setDataSource(data.audio)
@@ -169,7 +143,6 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                 Text(
                                     "گوش دادن به صورت صوتی", fontSize = 15.sp,
                                     fontFamily = FontFamily(Font(R.font.estedad_medium)),
-
                                 )
                                 Spacer(modifier.height(6.dp))
 
@@ -188,20 +161,14 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                     ) {
                                         Icon(
                                             painter = painterResource(
-                                                if (isplaying) {
-                                                    R.drawable.stop
-                                                } else {
-                                                    R.drawable.play
-                                                }
+                                                if (isplaying) R.drawable.stop else R.drawable.play
                                             ),
                                             contentDescription = null
                                         )
                                     }
 
                                     FloatingActionButton(
-                                        onClick = {
-                                            showShareSheet = true
-                                        },
+                                        onClick = { onShare(data) },
                                         shape = RoundedCornerShape(15.dp),
                                         containerColor = Color(0xFF00838F),
                                         contentColor = Color.White
@@ -240,7 +207,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         }
 
         Button(
-            onClick = { fetchFallData() },
+            onClick = onGetFall,
             enabled = !isLoading,
             modifier = Modifier
                 .fillMaxWidth()
@@ -256,12 +223,5 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(8.dp)
             )
         }
-    }
-
-    if (showShareSheet && fallData != null) {
-        ShareBottomSheet(
-            data = fallData!!.data,
-            onDismiss = { showShareSheet = false }
-        )
     }
 }
