@@ -18,6 +18,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,18 +50,16 @@ fun HomeScreen(
     onShare: (Data) -> Unit
 ) {
     var isplaying by remember(fallData?.audio) { mutableStateOf(false) }
+    val AppFont = FontFamily(Font(R.font.estedad_medium))
+    val Teal = Color(0xFF00838F)
 
     Column(
         modifier = modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 18.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             when {
                 isLoading -> {
@@ -86,43 +85,47 @@ fun HomeScreen(
                             .padding(16.dp)
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(top = 8.dp)
+                                .verticalScroll(rememberScrollState())
                         ) {
                             Text(
-                                text = "عنوان: ${data.title}",
-                                color = Color(0xFF00838F),
-                                fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                text = "فال:\n${data.faalText}",
+                                "غزل شماره ${data.number}",
+                                fontFamily = AppFont,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                                color = Teal
                             )
-                            Card(
+                            Text(
+                                data.title.ifBlank { "فال حافظ" },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(16.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = Color(0xFF00838F)
-                                )
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(16.dp),
-                                    verticalArrangement = Arrangement.Center,
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text(
-                                        text = "تعبیر:\n${data.taabir}",
-                                        fontSize = 11.sp,
-                                        fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                                        color = Color.White
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(8.dp))
+                                    .padding(top = 8.dp, bottom = 15.dp),
+                                fontFamily = AppFont,
+                                fontSize = 20.sp,
+                                color = Teal
+                            )
+                            Text(
+                                data.faalText,
+                                modifier = Modifier.fillMaxWidth(),
+                                fontFamily = AppFont,
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                lineHeight = 29.sp
+                            )
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 18.dp))
+                            Text("تعبیر", fontFamily = AppFont, fontSize = 17.sp, color = Teal)
+                            Text(
+                                data.taabir,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp),
+                                fontFamily = AppFont,
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                lineHeight = 25.sp
+                            )
+                            Spacer(Modifier.height(20.dp))
 
                             Column(
                                 modifier = Modifier.fillMaxWidth(),

@@ -123,10 +123,10 @@ fun FallApp() {
 
     val tabs = remember {
         listOf(
-            TabItem("home", "خانه", R.drawable.ic_home),
+            TabItem("home", "خانه", R.drawable.home),
             TabItem("history", "تاریخچه", R.drawable.ic_history),
             TabItem("favorites", "نشان‌شده‌ها", R.drawable.ic_favorite_border),
-            TabItem("settings", "تنظیمات", R.drawable.ic_settings)
+            TabItem("settings", "تنظیمات", R.drawable.setting)
         )
     }
 
