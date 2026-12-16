@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.amir.fallapp.R
 import com.amir.fallapp.model.FallList
 import com.amir.fallapp.utils.RetrofitInstance
@@ -68,7 +70,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(8.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -93,23 +95,35 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             }
             fallData != null -> {
                 val data = fallData!!.data
-                Text(
-                    text = "عنوان: ${data.title}",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "فال:\n${data.faalText}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "تعبیر:\n${data.taabir}",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = FontFamily(Font(R.font.estedad_medium)),
-                )
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ){
+                   Column(
+                       modifier = Modifier.padding(16.dp),
+                       verticalArrangement = Arrangement.Center,
+                       horizontalAlignment = Alignment.CenterHorizontally
+                   ) {
+                       Text(
+                           text = "عنوان: ${data.title}",
+
+                           fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                       )
+                       Spacer(modifier = Modifier.height(12.dp))
+                       Text(
+                           text = "فال:\n${data.faalText}",
+                           fontSize = 13.sp,
+                           fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                       )
+                       Spacer(modifier = Modifier.height(12.dp))
+                       Text(
+                           text = "تعبیر:\n${data.taabir}",
+                           fontSize = 11.sp,
+                           fontFamily = FontFamily(Font(R.font.estedad_medium)),
+                       )
+                   }
+                }
             }
 
         }
