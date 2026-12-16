@@ -159,7 +159,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                                 val mediaPlayer = remember(data.audio) {
                                     MediaPlayer().apply {
                                         setDataSource(data.audio)
-                                        prepare() // آماده‌سازی موزیک برای پخش
+                                        prepare()
                                     }
                                 }
 
